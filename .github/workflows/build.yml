@@ -1,0 +1,97 @@
+name: Build SmartCom Executables
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.os_label }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            os_label: Windows
+            sep: ";"
+            artifact_name: SmartCom-Windows
+            output_file: dist/SmartCom.exe
+          - runner: macos-latest
+            os_label: macOS
+            sep: ":"
+            artifact_name: SmartCom-macOS
+            output_file: dist/SmartCom-macOS.zip
+          - runner: ubuntu-latest
+            os_label: Linux
+            sep: ":"
+            artifact_name: SmartCom-Linux
+            output_file: dist/SmartCom
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies & PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Run core unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Build single-file executable
+        shell: bash
+        run: |
+          pyinstaller --onefile --windowed --name SmartCom \
+            --add-data "assets${{ matrix.sep }}assets" \
+            --add-data "docs${{ matrix.sep }}docs" \
+            --add-data "models${{ matrix.sep }}models" \
+            --hidden-import PySide6.QtSvg \
+            --hidden-import sklearn.ensemble._iforest \
+            --hidden-import sklearn.utils._typedefs \
+            main.py
+
+      - name: Package macOS .app bundle
+        if: matrix.os_label == 'macOS'
+        shell: bash
+        run: |
+          cd dist
+          zip -r SmartCom-macOS.zip SmartCom.app
+
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.output_file }}
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release_assets
+
+      - name: Create GitHub Release with executables
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release_assets/SmartCom-Windows/*
+            release_assets/SmartCom-macOS/*
+            release_assets/SmartCom-Linux/*
