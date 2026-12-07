@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="rotorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded app badge background -->
+  <rect x="10" y="10" width="236" height="236" rx="52" fill="url(#bgGrad)" stroke="#334155" stroke-width="4"/>
+
+  <!-- Subtle telemetry radar rings -->
+  <circle cx="128" cy="128" r="92" fill="none" stroke="#38BDF8" stroke-opacity="0.14" stroke-width="2" stroke-dasharray="6 6"/>
+  <circle cx="128" cy="128" r="64" fill="none" stroke="#38BDF8" stroke-opacity="0.18" stroke-width="1.5"/>
+
+  <!-- UAV Diagonal Carbon Arms -->
+  <g stroke="#CBD5E1" stroke-width="12" stroke-linecap="round">
+    <line x1="66" y1="66" x2="190" y2="190"/>
+    <line x1="190" y1="66" x2="66" y2="190"/>
+  </g>
+  <g stroke="#475569" stroke-width="5" stroke-linecap="round">
+    <line x1="66" y1="66" x2="190" y2="190"/>
+    <line x1="190" y1="66" x2="66" y2="190"/>
+  </g>
+
+  <!-- 4 Rotor Discs & Motors -->
+  <g>
+    <!-- Top-Left -->
+    <circle cx="64" cy="64" r="30" fill="url(#rotorGrad)" stroke="#38BDF8" stroke-width="3"/>
+    <path d="M 42 64 A 22 22 0 0 1 64 42" fill="none" stroke="#7DD3FC" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="64" cy="64" r="9" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/>
+    <circle cx="64" cy="64" r="3.5" fill="#10B981"/>
+
+    <!-- Top-Right -->
+    <circle cx="192" cy="64" r="30" fill="url(#rotorGrad)" stroke="#38BDF8" stroke-width="3"/>
+    <path d="M 192 42 A 22 22 0 0 1 214 64" fill="none" stroke="#7DD3FC" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="192" cy="64" r="9" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/>
+    <circle cx="192" cy="64" r="3.5" fill="#10B981"/>
+
+    <!-- Bottom-Left -->
+    <circle cx="64" cy="192" r="30" fill="url(#rotorGrad)" stroke="#38BDF8" stroke-width="3"/>
+    <path d="M 64 214 A 22 22 0 0 1 42 192" fill="none" stroke="#7DD3FC" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="64" cy="192" r="9" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/>
+    <circle cx="64" cy="192" r="3.5" fill="#38BDF8"/>
+
+    <!-- Bottom-Right -->
+    <circle cx="192" cy="192" r="30" fill="url(#rotorGrad)" stroke="#38BDF8" stroke-width="3"/>
+    <path d="M 214 192 A 22 22 0 0 1 192 214" fill="none" stroke="#7DD3FC" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="192" cy="192" r="9" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/>
+    <circle cx="192" cy="192" r="3.5" fill="#38BDF8"/>
+  </g>
+
+  <!-- Central UAV Fuselage -->
+  <path d="M 128 74 L 154 104 L 148 166 L 128 182 L 108 166 L 102 104 Z"
+        fill="url(#bodyGrad)" stroke="#0F172A" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Nose Heading Indicator -->
+  <polygon points="128,80 140,102 116,102" fill="url(#accentGrad)"/>
+
+  <!-- Core Avionics / AI Telemetry Module -->
+  <rect x="114" y="114" width="28" height="36" rx="7" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/>
+  <!-- Heartbeat / Signal Pulse inside fuselage -->
+  <polyline points="118,132 123,132 126,123 130,141 133,132 138,132"
+            fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Top Telemetry Signal Arcs -->
+  <path d="M 114 54 A 20 20 0 0 1 142 54" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 105 44 A 32 32 0 0 1 151 44" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.85"/>
+</svg>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SmartCom User Documentation</title>
+<style>
+  body {
+    background-color: #0B1120;
+    color: #E2E8F0;
+    font-family: "Segoe UI", "SF Pro Text", "Ubuntu", sans-serif;
+    line-height: 1.6;
+    padding: 18px 24px;
+    margin: 0;
+  }
+  h1 { color: #38BDF8; border-bottom: 2px solid #1E293B; padding-bottom: 8px; margin-top: 0; }
+  h2 { color: #38BDF8; margin-top: 24px; border-bottom: 1px solid #1E293B; padding-bottom: 4px; }
+  h3 { color: #10B981; margin-top: 16px; }
+  code {
+    background-color: #1E293B;
+    color: #7DD3FC;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: Consolas, Menlo, monospace;
+    font-size: 12.5px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 12px 0;
+    background-color: #0F172A;
+  }
+  th, td {
+    border: 1px solid #334155;
+    padding: 8px 10px;
+    text-align: left;
+  }
+  th { background-color: #1E293B; color: #38BDF8; }
+  .callout {
+    background-color: #111827;
+    border-left: 4px solid #10B981;
+    padding: 10px 14px;
+    margin: 12px 0;
+    border-radius: 4px;
+  }
+  ul, ol { padding-left: 22px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>SmartCom — User Manual &amp; Protocol Reference</h1>
+<p>
+  <strong>SmartCom</strong> is a cross-platform (Windows 10/11, macOS, Linux) serial and network protocol analyzer
+  inspired by <strong>Docklight</strong>, enhanced with a tabular custom packet builder, automatic heartbeat counter,
+  flexible byte-range checksum engine, real-time throughput/anomaly dashboard, and a bundled pre-trained neural
+  anomaly detector (<code>models/smartcom_anomaly_net.npz</code>, ~10 KB) paired with live <code>IsolationForest</code> adaptation.
+</p>
+
+<h2>1. Communication Transports (Serial, TCP, UDP)</h2>
+<p>Select your transport in the top toolbar and click <strong>Connect</strong>:</p>
+<ul>
+  <li><strong>Serial (COM / UART / RS232 / RS485):</strong> Auto-discovers OS ports (<code>COMx</code> on Windows,
+      <code>/dev/ttyUSB*</code> / <code>/dev/ttyACM*</code> on Linux, <code>/dev/cu.*</code> on macOS). Supports
+      custom baud rates and framing (<code>8N1</code>, <code>8E1</code>, <code>8O1</code>, <code>8N2</code>).</li>
+  <li><strong>TCP Client:</strong> Connects to a remote IP/hostname and TCP port.</li>
+  <li><strong>TCP Server:</strong> Listens on the specified local TCP port and exchanges data with the connected client.</li>
+  <li><strong>UDP:</strong> Binds to <em>Local UDP</em> port for receiving and sends datagrams to <em>Host:Port</em>
+      (or replies to the last received peer).</li>
+</ul>
+
+<h2>2. Live Console (Docklight-Style 8-Bit Monitor)</h2>
+<ul>
+  <li>Switch live display formats between <code>HEX + ASCII</code>, <code>HEX</code>, <code>ASCII</code>,
+      <code>DEC</code>, and <code>BIN</code>.</li>
+  <li>Color-coded badges distinguish <code>TX</code> (cyan), <code>RX</code> (emerald), <code>SYS</code> (amber),
+      and <code>AI</code> alerts (coral red).</li>
+  <li>Use the bottom <strong>Quick Send</strong> bar to transmit ad-hoc HEX or ASCII payloads (optionally appending
+      <code>CRLF</code>).</li>
+  <li><strong>Performance Protection:</strong> Console updates are batched at 30 Hz with a 4,000-line rolling cap so
+      high-rate binary streams never freeze the UI.</li>
+</ul>
+
+<h2>3. Tabular Custom Packet Builder, Heartbeat &amp; Checksums</h2>
+<p>Open the <strong>Custom Packet Builder</strong> tab to design binary or mixed protocols row-by-row:</p>
+<ul>
+  <li><strong>Tabular Fields:</strong> Add, remove, or reorder fields with types <code>UINT8</code>, <code>UINT16</code>,
+      <code>UINT32</code>, <code>INT8</code>, <code>INT16</code>, <code>INT32</code>, <code>FLOAT32</code>,
+      <code>HEX</code>, and <code>ASCII</code>, with per-field Little/Big endianness. Byte offsets and lengths update automatically.</li>
+  <li><strong>Heartbeat Counter:</strong> Assign any integer row the role <code>Heartbeat</code>. Configure
+      <em>Start</em>, <em>Step</em>, and <em>Max</em> rollover. Each manual or periodic transmission automatically
+      increments the counter and recomputes the checksum.</li>
+  <li><strong>Byte-Range Checksum Engine:</strong> Select an algorithm, specify the inclusive <em>From</em> byte index
+      and <em>To</em> byte index (negative indices count from the end of the packet), and set <em>Store @</em> to the
+      byte offset where the checksum bytes are written.</li>
+</ul>
+
+<table>
+  <tr><th>Algorithm</th><th>Width</th><th>Specification</th></tr>
+  <tr><td><code>MOD256</code></td><td>1 byte</td><td>Sum of bytes modulo 256</td></tr>
+  <tr><td><code>TWOS_COMP8</code></td><td>1 byte</td><td>8-bit two's complement (-Sum mod 256)</td></tr>
+  <tr><td><code>XOR8</code></td><td>1 byte</td><td>Bitwise XOR across byte range</td></tr>
+  <tr><td><code>SUM16</code></td><td>2 bytes</td><td>16-bit sum modulo 65536</td></tr>
+  <tr><td><code>CRC-8</code> / <code>CRC-8/MAXIM</code></td><td>1 byte</td><td>Polynomial 0x07 / Reflected 0x31</td></tr>
+  <tr><td><code>CRC-16/MODBUS</code></td><td>2 bytes</td><td>Polynomial 0xA001 reflected, init 0xFFFF</td></tr>
+  <tr><td><code>CRC-16/CCITT-FALSE</code> / <code>XMODEM</code></td><td>2 bytes</td><td>Polynomial 0x1021, init 0xFFFF / 0x0000</td></tr>
+  <tr><td><code>CRC-32</code></td><td>4 bytes</td><td>IEEE 802.3 CRC-32</td></tr>
+</table>
+
+<h2>4. Send &amp; Receive Sequences</h2>
+<ul>
+  <li><strong>Send Sequences:</strong> Store frequently used commands for one-click transmit, or click
+      <em>Save as Send Sequence</em> from the Packet Builder.</li>
+  <li><strong>Receive Sequences:</strong> Define incoming byte patterns using <code>??</code> wildcards in HEX mode
+      (or <code>?</code> in ASCII mode). When matched, SmartCom increments the hit counter, logs the match, and can
+      automatically transmit a named Send Sequence as an auto-reply.</li>
+</ul>
+
+<h2>5. Bundled AI Model &amp; Anomaly Detection (&lt; 1 MB)</h2>
+<div class="callout">
+  <strong>Bundled Pre-Trained Model Included:</strong> SmartCom ships with
+  <code>models/smartcom_anomaly_net.npz</code> (~10 KB, well under the 1 GB limit) — a pre-trained
+  <code>7 → 32 → 16 → 4 → 16 → 32 → 7</code> neural autoencoder that begins scoring traffic immediately from
+  <strong>Packet #1</strong> on a dedicated background thread, then adapts to your specific device using
+  <code>scikit-learn</code> <strong>IsolationForest</strong>.
+</div>
+<p>Every incoming frame is analyzed for:</p>
+<ol>
+  <li><strong>Checksum Mismatches:</strong> Verifies incoming frames against your active Custom Packet checksum rule.</li>
+  <li><strong>Heartbeat Continuity:</strong> Detects dropped frames (sequence gaps) and stalled/duplicate counters.</li>
+  <li><strong>Physical Line Faults:</strong> Flags all-<code>0x00</code> (disconnected/grounded RX) and all-<code>0xFF</code>
+      (baud mismatch / noise) frames.</li>
+  <li><strong>Neural &amp; Statistical Anomalies:</strong> Scores packet length, inter-arrival timing jitter, Shannon byte
+      entropy, mean/std byte distribution, null ratio, and printable ASCII ratio.</li>
+</ol>
+<p>Use <strong>Retrain Baseline</strong> after switching devices/protocols, or <strong>Save/Load Model</strong>
+(<code>.npz</code> or <code>.pkl</code>) to reuse baselines across sessions.</p>
+
+<h2>6. Quick Visualization &amp; Data Logging</h2>
+<ul>
+  <li><strong>Quick Visualization Tab:</strong> Displays live KPI cards (TX/RX packets &amp; bytes, combined B/s throughput,
+      active AI anomalies), a rolling TX/RX throughput plot, and an AI anomaly score timeline.</li>
+  <li><strong>User-Specified Logging:</strong> Click <strong>Log Folder...</strong> to choose any directory on your OS,
+      pick <code>TXT</code>, <code>CSV</code>, <code>HTML</code>, or <code>RAW</code> (binary), and click
+      <strong>Start Logging</strong>. Disk writes run asynchronously on a dedicated buffered writer thread.</li>
+</ul>
+
+<h2>7. Keyboard Shortcuts &amp; Project Files</h2>
+<ul>
+  <li><code>Ctrl+S</code> / <code>Cmd+S</code>: Save project (transport config, tabular packet, sequences, log folder).</li>
+  <li><code>Ctrl+O</code> / <code>Cmd+O</code>: Load project file.</li>
+  <li><code>F1</code>: Open this Documentation window.</li>
+</ul>
+
+</body>
+</html>
